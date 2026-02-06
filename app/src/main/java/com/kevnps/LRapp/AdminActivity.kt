@@ -87,9 +87,10 @@ class AdminActivity : AppCompatActivity() {
         binding.containerUsers.removeAllViews()
         for (user in list) {
             val row = ItemUserRowBinding.inflate(LayoutInflater.from(this), binding.containerUsers, false)
+            row.tvUserInitial.text = user.username.firstOrNull()?.uppercase() ?: "?"
             row.tvUsername.text = user.username
             row.tvEmail.text = user.email
-            row.tvRole.text = user.role
+            row.tvRole.text = user.role.replaceFirstChar { it.uppercase() }
             row.btnEditUser.setOnClickListener { showEditUserDialog(user) }
             row.btnDeleteUser.setOnClickListener { showDeleteUserConfirm(user) }
             binding.containerUsers.addView(row.root)

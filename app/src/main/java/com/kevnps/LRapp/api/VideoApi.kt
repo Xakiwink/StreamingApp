@@ -124,7 +124,7 @@ data class UpdateVideoRequest(
     @SerializedName("thumbnail_url") val thumbnailUrl: String? = null
 )
 
-/** Response: upload.php / upload_thumbnail.php -> { success, message, data: { url } } */
+/** Response: upload.php / upload_thumbnail.php -> { success, message, data: { url, filename, size, type } } */
 data class UploadResponse(
     @SerializedName("success") val success: Boolean? = null,
     @SerializedName("message") val message: String? = null,
@@ -132,7 +132,12 @@ data class UploadResponse(
 ) {
     val url: String? get() = data?.url
 }
-data class UploadData(@SerializedName("url") val url: String? = null)
+data class UploadData(
+    @SerializedName("url") val url: String? = null,
+    @SerializedName("filename") val filename: String? = null,
+    @SerializedName("size") val size: Long? = null,
+    @SerializedName("type") val type: String? = null
+)
 
 interface VideoApiService {
     /** GET /api/categories/list.php - requires auth */

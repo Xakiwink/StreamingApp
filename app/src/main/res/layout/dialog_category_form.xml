@@ -3,40 +3,51 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/white"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="24dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/name_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <EditText
         android:id="@+id/etCategoryName"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_rounded_input"
         android:inputType="text"
-        android:paddingHorizontal="12dp"
-        android:hint="@string/name_label" />
+        android:paddingHorizontal="16dp"
+        android:textSize="15sp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="@color/text_light"
+        android:hint="Enter category name" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/description_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <EditText
         android:id="@+id/etCategoryDesc"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginTop="4dp"
+        android:layout_height="100dp"
         android:background="@drawable/bg_rounded_input"
         android:inputType="textMultiLine"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="12dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp"
         android:gravity="top"
-        android:hint="@string/description_label" />
+        android:textSize="15sp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="@color/text_light"
+        android:hint="Describe the category" />
 </LinearLayout>

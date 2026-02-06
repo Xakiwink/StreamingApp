@@ -2,7 +2,10 @@ package com.kevnps.LRapp
 
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
+import android.util.Log
 import android.view.View
+import android.webkit.MimeTypeMap
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,24 +25,36 @@ import java.io.FileOutputStream
 
 class AddVideoActivity : AppCompatActivity() {
 
+    companion object {
+        private const val TAG = "AddVideoActivity"
+    }
+
     private lateinit var binding: ActivityAddVideoBinding
     private var videoApi: VideoApiService? = null
     private var categories: List<Category> = emptyList()
     private var selectedVideoUri: Uri? = null
     private var selectedThumbnailUri: Uri? = null
+    private var selectedVideoFileName: String? = null
+    private var selectedThumbnailFileName: String? = null
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             selectedVideoUri = it
-            binding.tvVideoFileSelected.text = it.lastPathSegment ?: "Video selected"
+            selectedVideoFileName = getFileName(it)
+            val displayName = selectedVideoFileName ?: "Video selected"
+            binding.tvVideoFileSelected.text = displayName
             binding.tvVideoFileSelected.visibility = View.VISIBLE
+            Log.d(TAG, "Video selected: $displayName, URI: $it")
         }
     }
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             selectedThumbnailUri = it
-            binding.tvThumbnailFileSelected.text = it.lastPathSegment ?: "Image selected"
+            selectedThumbnailFileName = getFileName(it)
+            val displayName = selectedThumbnailFileName ?: "Image selected"
+            binding.tvThumbnailFileSelected.text = displayName
             binding.tvThumbnailFileSelected.visibility = View.VISIBLE
+            Log.d(TAG, "Thumbnail selected: $displayName, URI: $it")
         }
     }
 
@@ -196,20 +211,25 @@ class AddVideoActivity : AppCompatActivity() {
             return
         }
 
+        Log.d(TAG, "Starting video upload from storage...")
+        Toast.makeText(this, "Uploading video...", Toast.LENGTH_SHORT).show()
+        
         uploadVideoFile(selectedVideoUri!!) { videoUrl ->
             if (videoUrl == null) {
                 runOnUiThread {
                     binding.progressSaving.visibility = View.GONE
                     binding.btnSave.isEnabled = true
                     binding.btnCancel.isEnabled = true
-                    Toast.makeText(this@AddVideoActivity, "Video upload failed", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@AddVideoActivity, "Video upload failed. Check server connection.", Toast.LENGTH_LONG).show()
                 }
                 return@uploadVideoFile
             }
+            Log.d(TAG, "Video uploaded successfully: $videoUrl")
             val thumbUrl = if (useThumbnailUrl) {
                 binding.etThumbnailUrl.text.toString().trim().takeIf { it.isNotEmpty() }
             } else null
             if (!useThumbnailUrl && selectedThumbnailUri != null) {
+                runOnUiThread { Toast.makeText(this@AddVideoActivity, "Uploading thumbnail...", Toast.LENGTH_SHORT).show() }
                 uploadThumbnailThen { thumbUrlRes ->
                     runOnUiThread { doCreate(videoUrl, thumbUrlRes) }
                 }
@@ -220,24 +240,65 @@ class AddVideoActivity : AppCompatActivity() {
     }
 
     private fun uploadVideoFile(uri: Uri, onResult: (String?) -> Unit) {
-        val file = copyUriToCache(uri, "upload_video") ?: run {
-            onResult(null)
-            return
-        }
-        val part = MultipartBody.Part.createFormData(
-            "video_file",
-            file.name,
-            file.asRequestBody("video/*".toMediaTypeOrNull())
-        )
-        videoApi!!.uploadVideo(part).enqueue(object : Callback<com.kevnps.LRapp.api.UploadResponse> {
-            override fun onResponse(call: Call<com.kevnps.LRapp.api.UploadResponse>, response: Response<com.kevnps.LRapp.api.UploadResponse>) {
-                val url = response.body()?.url
-                onResult(url)
+        Thread {
+            try {
+                val fileName = selectedVideoFileName ?: "video_${System.currentTimeMillis()}.mp4"
+                val mimeType = getMimeType(uri) ?: "video/mp4"
+                Log.d(TAG, "Uploading video: $fileName, MIME: $mimeType")
+                
+                val file = copyUriToCache(uri, fileName) ?: run {
+                    Log.e(TAG, "Failed to copy video file to cache")
+                    runOnUiThread { onResult(null) }
+                    return@Thread
+                }
+                
+                Log.d(TAG, "Video file copied to cache: ${file.absolutePath}, size: ${file.length()} bytes")
+                
+                val part = MultipartBody.Part.createFormData(
+                    "video_file",
+                    fileName,
+                    file.asRequestBody(mimeType.toMediaTypeOrNull())
+                )
+                
+                runOnUiThread {
+                    videoApi!!.uploadVideo(part).enqueue(object : Callback<com.kevnps.LRapp.api.UploadResponse> {
+                        override fun onResponse(call: Call<com.kevnps.LRapp.api.UploadResponse>, response: Response<com.kevnps.LRapp.api.UploadResponse>) {
+                            val body = response.body()
+                            Log.d(TAG, "Upload response code: ${response.code()}")
+                            Log.d(TAG, "Upload response: success=${body?.success}, url=${body?.url}, message=${body?.message}")
+                            
+                            if (response.isSuccessful && body?.url != null) {
+                                onResult(body.url)
+                            } else if (response.isSuccessful && body?.success == true && body.data?.url != null) {
+                                onResult(body.data.url)
+                            } else {
+                                val errorBody = response.errorBody()?.string()
+                                val errorMsg = body?.message ?: errorBody ?: "Upload failed (code: ${response.code()})"
+                                Log.e(TAG, "Video upload failed: $errorMsg")
+                                Log.e(TAG, "Error body: $errorBody")
+                                runOnUiThread {
+                                    Toast.makeText(this@AddVideoActivity, "Upload error: $errorMsg", Toast.LENGTH_LONG).show()
+                                }
+                                onResult(null)
+                            }
+                            // Clean up temp file
+                            file.delete()
+                        }
+                        override fun onFailure(call: Call<com.kevnps.LRapp.api.UploadResponse>, t: Throwable) {
+                            Log.e(TAG, "Video upload network error: ${t.message}", t)
+                            runOnUiThread {
+                                Toast.makeText(this@AddVideoActivity, "Network error: ${t.message}", Toast.LENGTH_LONG).show()
+                            }
+                            onResult(null)
+                            file.delete()
+                        }
+                    })
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception during video upload", e)
+                runOnUiThread { onResult(null) }
             }
-            override fun onFailure(call: Call<com.kevnps.LRapp.api.UploadResponse>, t: Throwable) {
-                onResult(null)
-            }
-        })
+        }.start()
     }
 
     private fun uploadThumbnailThen(onResult: (String?) -> Unit) {
@@ -245,36 +306,110 @@ class AddVideoActivity : AppCompatActivity() {
             onResult(null)
             return
         }
-        val file = copyUriToCache(uri, "upload_thumb") ?: run {
-            onResult(null)
-            return
-        }
-        val part = MultipartBody.Part.createFormData(
-            "thumbnail_file",
-            file.name,
-            file.asRequestBody("image/*".toMediaTypeOrNull())
-        )
-        videoApi!!.uploadThumbnail(part).enqueue(object : Callback<com.kevnps.LRapp.api.UploadResponse> {
-            override fun onResponse(call: Call<com.kevnps.LRapp.api.UploadResponse>, response: Response<com.kevnps.LRapp.api.UploadResponse>) {
-                onResult(response.body()?.url)
+        Thread {
+            try {
+                val fileName = selectedThumbnailFileName ?: "thumb_${System.currentTimeMillis()}.jpg"
+                val mimeType = getMimeType(uri) ?: "image/jpeg"
+                Log.d(TAG, "Uploading thumbnail: $fileName, MIME: $mimeType")
+                
+                val file = copyUriToCache(uri, fileName) ?: run {
+                    Log.e(TAG, "Failed to copy thumbnail file to cache")
+                    runOnUiThread { onResult(null) }
+                    return@Thread
+                }
+                
+                Log.d(TAG, "Thumbnail file copied to cache: ${file.absolutePath}, size: ${file.length()} bytes")
+                
+                val part = MultipartBody.Part.createFormData(
+                    "thumbnail_file",
+                    fileName,
+                    file.asRequestBody(mimeType.toMediaTypeOrNull())
+                )
+                
+                runOnUiThread {
+                    videoApi!!.uploadThumbnail(part).enqueue(object : Callback<com.kevnps.LRapp.api.UploadResponse> {
+                        override fun onResponse(call: Call<com.kevnps.LRapp.api.UploadResponse>, response: Response<com.kevnps.LRapp.api.UploadResponse>) {
+                            val body = response.body()
+                            Log.d(TAG, "Thumbnail upload response: success=${body?.success}, url=${body?.url}")
+                            if (response.isSuccessful && body?.success == true) {
+                                onResult(body.url)
+                            } else {
+                                Log.e(TAG, "Thumbnail upload failed: ${body?.message}")
+                                onResult(null)
+                            }
+                            file.delete()
+                        }
+                        override fun onFailure(call: Call<com.kevnps.LRapp.api.UploadResponse>, t: Throwable) {
+                            Log.e(TAG, "Thumbnail upload error", t)
+                            onResult(null)
+                            file.delete()
+                        }
+                    })
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception during thumbnail upload", e)
+                runOnUiThread { onResult(null) }
             }
-            override fun onFailure(call: Call<com.kevnps.LRapp.api.UploadResponse>, t: Throwable) {
-                onResult(null)
-            }
-        })
+        }.start()
     }
 
-    private fun copyUriToCache(uri: Uri, prefix: String): File? {
+    private fun getFileName(uri: Uri): String? {
+        var result: String? = null
+        if (uri.scheme == "content") {
+            try {
+                contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (nameIndex >= 0) {
+                            result = cursor.getString(nameIndex)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error getting file name", e)
+            }
+        }
+        if (result == null) {
+            result = uri.path?.substringAfterLast('/')
+        }
+        return result
+    }
+
+    private fun getMimeType(uri: Uri): String? {
+        return if (uri.scheme == "content") {
+            contentResolver.getType(uri)
+        } else {
+            val extension = MimeTypeMap.getFileExtensionFromUrl(uri.toString())
+            MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension?.lowercase())
+        }
+    }
+
+    private fun copyUriToCache(uri: Uri, fileName: String): File? {
         return try {
-            val ext = contentResolver.getType(uri)?.substringAfter("/") ?: "bin"
-            val file = File(cacheDir, "$prefix.$ext")
+            // Sanitize filename
+            val sanitizedName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            val file = File(cacheDir, sanitizedName)
+            
             contentResolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(file).use { output ->
-                    input.copyTo(output)
+                    val buffer = ByteArray(8192)
+                    var bytesRead: Int
+                    while (input.read(buffer).also { bytesRead = it } != -1) {
+                        output.write(buffer, 0, bytesRead)
+                    }
+                    output.flush()
                 }
             }
-            file
+            
+            if (file.exists() && file.length() > 0) {
+                Log.d(TAG, "File copied successfully: ${file.absolutePath}, size: ${file.length()}")
+                file
+            } else {
+                Log.e(TAG, "File copy failed or file is empty")
+                null
+            }
         } catch (e: Exception) {
+            Log.e(TAG, "Exception copying file to cache", e)
             null
         }
     }

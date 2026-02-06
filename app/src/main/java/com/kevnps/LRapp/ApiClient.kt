@@ -32,8 +32,9 @@ object ApiClient {
     private val okHttp = OkHttpClient.Builder()
         .cookieJar(JavaNetCookieJar(cookieManager))
         .addInterceptor(logging)
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
+        .writeTimeout(120, TimeUnit.SECONDS)
         .build()
 
     /** Same OkHttpClient used by Retrofit. Use for ExoPlayer OkHttpDataSource so video requests send session cookies. */

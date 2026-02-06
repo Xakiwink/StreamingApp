@@ -3,70 +3,86 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/white"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="24dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/username_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <EditText
         android:id="@+id/etUsername"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_rounded_input"
         android:inputType="text"
-        android:paddingHorizontal="12dp"
-        android:hint="@string/username_label" />
+        android:paddingHorizontal="16dp"
+        android:textSize="15sp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="@color/text_light"
+        android:hint="Enter username" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/email_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <EditText
         android:id="@+id/etEmail"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_rounded_input"
         android:inputType="textEmailAddress"
-        android:paddingHorizontal="12dp"
-        android:hint="@string/email_label" />
+        android:paddingHorizontal="16dp"
+        android:textSize="15sp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="@color/text_light"
+        android:hint="Enter email address" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/password_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <EditText
         android:id="@+id/etPassword"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_rounded_input"
         android:inputType="textPassword"
-        android:paddingHorizontal="12dp"
-        android:hint="@string/password_label" />
+        android:paddingHorizontal="16dp"
+        android:textSize="15sp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="@color/text_light"
+        android:hint="Enter password" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:text="@string/role_label"
         android:textSize="14sp"
+        android:textStyle="bold"
         android:textColor="@color/text_dark" />
     <Spinner
         android:id="@+id/spinnerRole"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
+        android:layout_height="52dp"
         android:background="@drawable/bg_rounded_input"
-        android:paddingHorizontal="12dp" />
+        android:paddingHorizontal="16dp" />
 </LinearLayout>

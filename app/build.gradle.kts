@@ -61,6 +61,8 @@ implementation("androidx.media3:media3-datasource-okhttp:1.2.1")
 implementation("com.github.bumptech.glide:glide:4.16.0")
 implementation("com.github.bumptech.glide:okhttp3-integration:4.16.0")
 kapt("com.github.bumptech.glide:compiler:4.16.0")
+// SwipeRefreshLayout for pull-to-refresh
+implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
 // Navigation for Compose
 implementation("androidx.navigation:navigation-compose:2.8.5")
   testImplementation(libs.junit)

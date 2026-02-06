@@ -9,7 +9,7 @@ package com.kevnps.LRapp
  * Change HOST: physical device = PC IP; emulator = 10.0.2.2
  */
 object ApiConfig {
-    private const val HOST = "192.168.1.19"
+    private const val HOST = "192.168.1.4"
     private const val SCHEME = "http"
     private const val STREAMING_PATH = "/streaming"
     private const val API_PATH = "$STREAMING_PATH/api"

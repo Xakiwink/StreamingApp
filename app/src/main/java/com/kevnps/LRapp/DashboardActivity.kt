@@ -47,7 +47,7 @@ class DashboardActivity : AppCompatActivity() {
 
         when (role.lowercase()) {
             "admin" -> {
-                binding.tvAdminPanelLabel.visibility = View.VISIBLE
+                binding.adminPanelContainer.visibility = View.VISIBLE
                 binding.tvAdminPanelLabel.setOnClickListener {
                     startActivity(Intent(this, AdminActivity::class.java).apply {
                         putExtra("username", username)
@@ -57,11 +57,11 @@ class DashboardActivity : AppCompatActivity() {
                 binding.btnAddVideo.visibility = View.VISIBLE
             }
             "instructor" -> {
-                binding.tvAdminPanelLabel.visibility = View.GONE
+                binding.adminPanelContainer.visibility = View.GONE
                 binding.btnAddVideo.visibility = View.VISIBLE
             }
             else -> {
-                binding.tvAdminPanelLabel.visibility = View.GONE
+                binding.adminPanelContainer.visibility = View.GONE
                 binding.btnAddVideo.visibility = View.GONE
             }
         }
@@ -75,6 +75,16 @@ class DashboardActivity : AppCompatActivity() {
 
         binding.btnAddVideo.setOnClickListener {
             startActivityForResult(Intent(this, AddVideoActivity::class.java), REQUEST_ADD_VIDEO)
+        }
+
+        // Setup swipe-to-refresh
+        binding.swipeRefresh.setColorSchemeResources(
+            R.color.purple_500,
+            R.color.purple_gradient_start,
+            R.color.purple_gradient_end
+        )
+        binding.swipeRefresh.setOnRefreshListener {
+            refreshData()
         }
 
         // Spinner: "All Categories" + load categories from API
@@ -119,9 +129,19 @@ class DashboardActivity : AppCompatActivity() {
     // Data loading
     // -------------------------------------------------------------------------
 
+    private fun refreshData() {
+        val categoryId = binding.spinnerCategory.selectedItemPosition.let { pos ->
+            if (pos <= 0) null else categories.getOrNull(pos - 1)?.id
+        }
+        loadVideos(categoryId, username)
+    }
+
     private fun loadVideos(categoryId: Int?, username: String) {
         binding.containerVideos.removeAllViews()
-        videoApi ?: return
+        videoApi ?: run {
+            binding.swipeRefresh.isRefreshing = false
+            return
+        }
         videoApi!!.getVideos(categoryId).enqueue(object : Callback<com.kevnps.LRapp.api.VideosResponse> {
             override fun onResponse(
                 call: Call<com.kevnps.LRapp.api.VideosResponse>,
@@ -129,11 +149,15 @@ class DashboardActivity : AppCompatActivity() {
             ) {
                 val body = response.body()
                 val list = if (response.isSuccessful && body != null) body.list else emptyList()
-                runOnUiThread { showVideos(list, username) }
+                runOnUiThread {
+                    showVideos(list, username)
+                    binding.swipeRefresh.isRefreshing = false
+                }
             }
             override fun onFailure(call: Call<com.kevnps.LRapp.api.VideosResponse>, t: Throwable) {
                 runOnUiThread {
                     Toast.makeText(this@DashboardActivity, "Failed to load videos: ${t.message}", Toast.LENGTH_SHORT).show()
+                    binding.swipeRefresh.isRefreshing = false
                 }
             }
         })
