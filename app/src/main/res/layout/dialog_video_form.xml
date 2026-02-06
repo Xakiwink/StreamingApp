@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxHeight="400dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/title_label"
+            android:textSize="14sp"
+            android:textColor="@color/text_dark" />
+        <EditText
+            android:id="@+id/etVideoTitle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_rounded_input"
+            android:inputType="textCapSentences"
+            android:paddingHorizontal="12dp"
+            android:hint="@string/title_label" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/description_label"
+            android:textSize="14sp"
+            android:textColor="@color/text_dark" />
+        <EditText
+            android:id="@+id/etVideoDescription"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_rounded_input"
+            android:inputType="textMultiLine"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="12dp"
+            android:gravity="top"
+            android:hint="@string/description_label" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/category_label_select"
+            android:textSize="14sp"
+            android:textColor="@color/text_dark" />
+        <Spinner
+            android:id="@+id/spinnerVideoCategory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_rounded_input"
+            android:paddingHorizontal="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/video_url_label"
+            android:textSize="14sp"
+            android:textColor="@color/text_dark" />
+        <EditText
+            android:id="@+id/etVideoUrl"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_rounded_input"
+            android:inputType="textUri"
+            android:paddingHorizontal="12dp"
+            android:hint="@string/video_url_hint" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/thumbnail_url_label"
+            android:textSize="14sp"
+            android:textColor="@color/text_dark" />
+        <EditText
+            android:id="@+id/etVideoThumbnailUrl"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_rounded_input"
+            android:inputType="textUri"
+            android:paddingHorizontal="12dp"
+            android:hint="@string/thumbnail_url_hint" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="role_options">
+        <item>Student</item>
+        <item>Instructor</item>
+    </string-array>
+    <string-array name="video_categories">
+        <item>All Categories</item>
+        <item>Design</item>
+        <item>Programming</item>
+        <item>Science</item>
+        <item>Math</item>
+    </string-array>
+</resources>
